@@ -38,8 +38,8 @@ More on this in `data_cleaning.ipynb`.
 
 Done in `clean_application()` in the cleaning notebook:
 
-- `DAYS_EMPLOYED` uses `365243` as a placeholder (~18% of rows, almost all pensioners) → replaced with NaN, plus a flag column `DAYS_EMPLOYED_ANOM`
-- `CODE_GENDER = "XNA"` (4 rows) → NaN
+- `DAYS_EMPLOYED` uses `365243` as a placeholder (~18% of rows) → replaced with NaN, plus a flag column `DAYS_EMPLOYED_ANOM`
+- `CODE_GENDER = "XNA"` (a handful of rows) → NaN
 - new columns: `AGE_YEARS`, `YEARS_EMPLOYED`, `CREDIT_INCOME_RATIO`
 - one applicant with an income of ~117 million left in for now (noted, not removed)
 
@@ -52,25 +52,23 @@ The function doesn't learn anything from the data, so it can run before the trai
 | model | idea | ROC-AUC |
 |---|---|---|
 | dummy | "nobody defaults" | 0.50 |
-| simple rule | sort clients by their external credit scores (`EXT_SOURCE`) | 0.716 |
-| logistic regression | simple, explainable model on ~15 application features | **0.741** |
+| simple rule | sort clients by their external credit scores (`EXT_SOURCE`) | ___ |
+| logistic regression | simple, explainable model on ~15 application features | ___ |
 
 **Why not accuracy?** Only ~8% of clients default, so a model that predicts "no default" for everyone is 92% accurate and still catches no one. We use ROC-AUC (how well the model ranks risky clients above safe ones) instead.
 
-**In business terms:** if the bank took a closer look at the riskiest 10% of applications, the baseline would catch about **32%** of the clients who later default (random choice: 10%). In that group about 1 in 4 defaults, vs. 8% on average.
+**In business terms:** if the bank took a closer look at the riskiest 10% of applications, the baseline would catch about ___% of the clients who later default (random choice: 10%).
 
-Most of the signal so far comes from the external credit scores: the model only beats the simple rule by a bit. The loan-to-income ratio alone has no predictive power (AUC 0.498). So far we only use the information from the application form. The client's credit history comes in milestone 2.
+So far we only use the information from the application form. The client's credit history comes in milestone 2.
 
 ## Setup
 
-The project uses [uv](https://docs.astral.sh/uv/). All dependencies are listed in `pyproject.toml` and pinned in `uv.lock`.
-
 ```bash
-uv sync                      # creates .venv and installs everything
+python -m venv .venv
+source .venv/bin/activate
+pip install pandas numpy pyarrow graphviz jupyter kaggle scikit-learn matplotlib
 brew install graphviz        # the graphviz program itself, needed for the table diagram
 ```
-
-In VS Code / Jupyter, pick the `.venv` of this folder as the kernel.
 
 ### Getting the data
 
