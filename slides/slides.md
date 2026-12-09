@@ -48,7 +48,8 @@ footer: "Home Credit default risk · neuefische"
 <!--
 Owner: ___
 ~30 sec. Introduce the team and the question in one sentence.
--->
+![w:380](images/defaults_waffle.png)
+--> 
 
 ---
 
@@ -66,7 +67,9 @@ The bank has to decide **at application time** who gets a closer look.
 </div>
 <div>
 
-![w:380](images/defaults_waffle.png)
+
+![h:390](images/class_imbalance.png)
+
 
 </div>
 </div>
@@ -163,6 +166,8 @@ or in "share of defaulters caught".
 # Baseline: how good is good?
 
 ![h:390](images/auc_comparison.png)
+
+
 
 Our baseline to beat: **logistic regression, AUC 0.741**
 
