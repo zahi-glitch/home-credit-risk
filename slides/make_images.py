@@ -1,6 +1,7 @@
 """Makes the charts for the slides and saves them to slides/images/.
 
-The numbers are copied by hand from the notebook outputs (baseline.ipynb).
+The numbers are copied by hand from the notebook outputs
+(baseline.ipynb, credit_history_features.ipynb).
 If the results change, update them here and run again:
 
     uv run python slides/make_images.py
@@ -30,6 +31,14 @@ CAUGHT = {                               # share of all defaulters caught
     "Simple rule (external scores)": [17, 28, 47, 60],
     "Logistic regression": [19, 32, 49, 62],
 }
+# ---- numbers from credit_history_features.ipynb ------------------------------
+# default rate by share of past Home Credit applications that were refused
+REFUSAL = {                  # group -> (default rate in %, number of applicants)
+    "never refused": (7.1, 190763),
+    "up to 25%": (8.1, 47397),
+    "25-50%": (11.3, 41739),
+    "over 50%": (15.9, 11158),
+}
 # -----------------------------------------------------------------------------
 
 BLUE, ORANGE, GRAY, LIGHT = "#257de0", "#f47230", "#a6a6a6", "#e7e7e7"
@@ -45,6 +54,7 @@ plt.rcParams.update({
     "axes.spines.right": False,
     "savefig.dpi": 200,
     "savefig.bbox": "tight",
+    "savefig.transparent": True,   # charts blend into the slide background
 })
 
 
@@ -112,8 +122,30 @@ def capture_bars():
     plt.close(fig)
 
 
+def refusal_bars():
+    """Default rate by how often the applicant was refused before."""
+    names = list(REFUSAL)
+    rates = [v[0] for v in REFUSAL.values()]
+    colors = [GRAY, GRAY, BLUE, BLUE]
+
+    fig, ax = plt.subplots(figsize=(7, 5))
+    bars = ax.bar(names, rates, color=colors, width=0.6)
+    for bar, v in zip(bars, rates):
+        ax.text(bar.get_x() + bar.get_width() / 2, v + 0.3, f"{v}%",
+                ha="center", color=INK, fontsize=14)
+    ax.set_ylabel("default rate")
+    ax.set_xlabel("share of past applications refused")
+    ax.set_ylim(0, 18)
+    ax.yaxis.grid(True, color=LIGHT)
+    ax.set_axisbelow(True)
+    ax.tick_params(axis="x", length=0, labelcolor=INK)
+    fig.savefig(OUT / "refusal_default_rate.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     waffle()
     auc_bars()
     capture_bars()
+    refusal_bars()
     print("saved to", OUT)

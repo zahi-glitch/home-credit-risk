@@ -7,7 +7,7 @@ style: |
   section {
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-size: 28px;
-    color: #257de0;
+    color: #191919;
     padding: 60px 70px;
   }
   h1 { color: #191919; font-size: 46px; margin-bottom: 0.3em; }
@@ -16,11 +16,11 @@ style: |
   section.lead { background: #257de0; color: white; justify-content: center; }
   section.lead h1, section.lead h2, section.lead strong { color: white; }
   .titlebox { position: absolute; top: 55px; left: 70px; right: 70px; text-align: center; }
-  section.title h1 { font-size: 50px; color: #4a3424; }
+  section.title h1 { font-size: 50px; color: #257de0; }
   section.title h2 { margin-bottom: 0.2em; }
-  section.title p { color: #666666; font-size: 24px; }
+  section.title p { color: #191919; font-size: 24px; }
   .big { font-size: 80px; font-weight: bold; color: #257de0; line-height: 1; }
-  .small { font-size: 20px; color: #666666; }
+  .small { font-size: 20px; color: #191919; }
   .todo { background: #fff4d6; border-left: 6px solid #f2a600; padding: 10px 18px; font-size: 22px; }
   .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
   table { font-size: 22px; }
@@ -39,11 +39,11 @@ footer: "Home Credit default risk · neuefische"
 
 # Who will struggle to pay back their loan?
 
-*Predicting payment difficulties at the moment someone applies*
+## Predicting payment difficulties at the moment someone applies
 
   11 December 2026  
 
- *Lamar Chidiac* · *Giulia Sebastiani* 
+ by Lamar Chidiac and Giulia Sebastiani 
 
 <!--
 Owner: ___
@@ -197,16 +197,38 @@ This doesn't mean "reject them all": most still pay back. The cut-off is a cost 
 
 # Adding the credit history
 
-<div class="todo">
+<div class="columns">
+<div>
 
-**TODO after milestone 2:** which features from `bureau` and `previous_application` we built
-(e.g. number of old loans, days overdue, share of refused applications) and which ones mattered most.
+**16 new features** from each applicant's history: loans elsewhere, unpaid debt, past refusals.
 
+| model | AUC |
+|---|---|
+| logistic regression (baseline) | 0.741 |
+| better model (LightGBM) | 0.758 |
+| **+ credit history** | **0.768** |
+
+Credit history makes up **20%** of what the model relies on.
+
+</div>
+<div>
+
+![w:520](images/refusal_default_rate.png)
+
+<span class="small">Refused in more than half of past applications → defaults **2× as often** (15.9% vs 7.1%)</span>
+
+</div>
 </div>
 
 <!--
 Owner: ___
-~1 min.
+~1 min. The history tables have many rows per client, so we summarised them to one row
+per client (count of loans, share refused, debt ratio...) and joined them on the client ID.
+Each step helps: better model +0.017 AUC, credit history +0.010 on top.
+5 of the top 10 features are history features. Strongest new ones: got less than asked for
+in earlier applications, share of debt elsewhere still unpaid, how recently they borrowed.
+14% of applicants have no record at other banks; they default more often (10.1% vs 7.7%),
+which is exactly Home Credit's "thin file" group.
 -->
 
 ---
