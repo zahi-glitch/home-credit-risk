@@ -1,7 +1,7 @@
 """Makes the charts for the slides and saves them to slides/images/.
 
 The numbers are copied by hand from the notebook outputs
-(baseline.ipynb, credit_history_features.ipynb).
+(baseline.ipynb, credit_history_features.ipynb, final_model.ipynb).
 If the results change, update them here and run again:
 
     uv run python slides/make_images.py
@@ -143,9 +143,116 @@ def refusal_bars():
     plt.close(fig)
 
 
+# ---- numbers from final_model.ipynb (validation set) -------------------------
+FINAL_CAUGHT = {"5%": 22, "10%": 35, "20%": 54, "30%": 67}   # riskiest X% -> share of defaulters
+BASELINE_CAUGHT = dict(zip(SHARES, CAUGHT["Logistic regression"]))
+
+DRIVERS = [                  # (plain name, mean |SHAP|, "safer"/"riskier")
+    ("external credit score 2", 0.312, "safer"),
+    ("external credit score 3", 0.300, "safer"),
+    ("external credit score 1", 0.163, "safer"),
+    ("price of the goods", 0.141, "safer"),
+    ("got less than asked before", 0.105, "riskier"),
+    ("loan amount", 0.098, "riskier"),
+    ("years in current job", 0.097, "safer"),
+    ("unpaid share of other loans", 0.096, "riskier"),
+]
+
+EXT_SCORE = {                # average external credit score
+    "Good clients": 0.52,
+    "Missed defaulters": 0.48,
+    "Caught defaulters": 0.275,
+}
+
+PER_100 = {                  # at the cut-off (review riskiest 12%), per 100 applicants
+    "caught": 3,             # defaulters sent to review
+    "missed": 5,             # defaulters not reviewed
+    "reviewed_good": 9,      # good clients sent to review
+}
+# -----------------------------------------------------------------------------
+
+
+def capture_final():
+    series = {"Random choice": [int(s[:-1]) for s in SHARES],
+              "Baseline (logistic regression)": [BASELINE_CAUGHT[s] for s in SHARES],
+              "Final model": [FINAL_CAUGHT[s] for s in SHARES]}
+    colors = [GRAY, ORANGE, BLUE]
+    width = 0.26
+    fig, ax = plt.subplots(figsize=(8, 5))
+    for k, ((name, vals), color) in enumerate(zip(series.items(), colors)):
+        pos = [i + (k - 1) * width for i in range(len(SHARES))]
+        bars = ax.bar(pos, vals, width=width - 0.03, color=color, label=name)
+        for bar, v in zip(bars, vals):
+            ax.text(bar.get_x() + bar.get_width() / 2, v + 1, f"{v}%", ha="center", color=INK, fontsize=13)
+    ax.set_xticks(range(len(SHARES)), [f"riskiest {s}" for s in SHARES])
+    ax.set_ylabel("share of all defaulters caught")
+    ax.set_ylim(0, 80)
+    ax.yaxis.grid(True, color=LIGHT)
+    ax.set_axisbelow(True)
+    ax.tick_params(axis="x", length=0, labelcolor=INK)
+    ax.legend(frameon=False, loc="upper left")
+    fig.savefig(OUT / "capture_final.png")
+    plt.close(fig)
+
+
+def drivers_chart():
+    d = DRIVERS[::-1]
+    color_of = {"riskier": ORANGE, "safer": BLUE}
+    fig, ax = plt.subplots(figsize=(10, 5))
+    ax.barh([x[0] for x in d], [x[1] for x in d], color=[color_of[x[2]] for x in d], height=0.6)
+    ax.set_xlabel("average impact on the risk score")
+    ax.tick_params(axis="y", length=0, labelcolor=INK, labelsize=15)
+    ax.spines["left"].set_visible(False)
+    ax.set_xticks([])
+    handles = [plt.Rectangle((0, 0), 1, 1, color=c) for c in (BLUE, ORANGE)]
+    ax.legend(handles, ["higher → safer", "higher → riskier"], frameon=False, loc="lower right", fontsize=14)
+    fig.savefig(OUT / "drivers.png")
+    plt.close(fig)
+
+
+def missed_look_good():
+    names = list(EXT_SCORE)
+    vals = list(EXT_SCORE.values())
+    colors = [GRAY, ORANGE, BLUE]
+    fig, ax = plt.subplots(figsize=(5.2, 3.2))
+    bars = ax.barh(names, vals, color=colors, height=0.6)
+    ax.invert_yaxis()
+    for bar, v in zip(bars, vals):
+        ax.text(v + 0.01, bar.get_y() + bar.get_height() / 2, f"{v:.2f}", va="center", color=INK, fontsize=15)
+    ax.set_xlim(0, 0.62)
+    ax.set_xticks([])
+    ax.set_xlabel("average external credit score (higher = safer)")
+    ax.tick_params(axis="y", length=0, labelcolor=INK, labelsize=15)
+    ax.spines["left"].set_visible(False)
+    fig.savefig(OUT / "missed_look_good.png")
+    plt.close(fig)
+
+
+def decision_waffle():
+    """100 applicants at the chosen cut-off."""
+    order = ([ORANGE] * PER_100["caught"] + [BLUE] * PER_100["missed"]
+             + ["#9cc3ef"] * PER_100["reviewed_good"])
+    order += [LIGHT] * (100 - len(order))
+    fig, ax = plt.subplots(figsize=(5, 5))
+    for i, color in enumerate(order):
+        row, col = divmod(i, 10)
+        ax.add_patch(FancyBboxPatch((col + 0.1, 9 - row + 0.1), 0.8, 0.8,
+                                    boxstyle="round,pad=0,rounding_size=0.15", color=color, lw=0))
+    ax.set_xlim(0, 10)
+    ax.set_ylim(0, 10)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    fig.savefig(OUT / "decision_waffle.png")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     waffle()
     auc_bars()
     capture_bars()
     refusal_bars()
+    capture_final()
+    drivers_chart()
+    missed_look_good()
+    decision_waffle()
     print("saved to", OUT)
