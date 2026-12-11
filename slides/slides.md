@@ -222,37 +222,43 @@ style: |
   section.evaluation-slide h1 {
     margin-bottom: 12px;
   }
+  section.cover { background: linear-gradient(135deg, #2b86ea 0%, #1a5cb0 100%); color: white; justify-content: center; padding-left: 90px; }
+  section.cover h1 { color: white; font-size: 56px; line-height: 1.15; margin-bottom: 0.4em; }
+  section.cover h2 { color: #dbe9fb; font-size: 28px; font-weight: normal; }
+  section.cover p { color: white; font-size: 24px; margin-top: 1.6em; padding-top: 0.8em; border-top: 2px solid rgba(255,255,255,0.45); display: inline-block; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 30px; }
+  .num { font-size: 64px; font-weight: bold; color: #257de0; line-height: 1; }
+  .lbl { font-size: 20px; color: #444444; margin-top: 6px; }
+  .sq { display: inline-block; width: 22px; height: 22px; border-radius: 5px; margin-right: 10px; vertical-align: -3px; }
+  .legend p { margin: 0.35em 0; font-size: 26px; }
+  .cards { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 26px; margin-top: 20px; }
+  .card { background: #f2f7fd; border-top: 6px solid #257de0; border-radius: 8px; padding: 18px 22px; font-size: 23px; }
+  .card ul { padding-left: 1.1em; margin: 0; }
+  .card li { margin: 0.15em 0; }
+  .card h3 { margin: 0 0 10px 0; font-size: 26px; color: #191919; }
+  .final-takeaway { margin-top: 34px; font-size: 30px; }
+  section.handover { background: linear-gradient(135deg, #2b86ea 0%, #1a5cb0 100%); color: white; justify-content: center; padding-left: 90px; }
+  section.handover h1 { color: white; font-size: 52px; line-height: 1.2; margin: 0.2em 0 0.6em 0; }
+  section.handover p { color: #dbe9fb; font-size: 26px; margin: 0.3em 0; }
+  section.handover strong { color: white; }
+  .part { font-size: 22px; letter-spacing: 3px; text-transform: uppercase; color: #dbe9fb; }
 
 ---
 
-<!-- _class: title -->
+<!-- _class: cover -->
 <!-- _paginate: false -->
 <!-- _footer: "" -->
-
-<!-- !
-footer { color: #a6a6a6; }
-footer: "Home Credit default risk · neuefische"
-[bg](images/title_bg.jpg)
--->
-
-<div class="titlebox">
 
 # Who will struggle to pay back their loan?
 
 ## Predicting credit default risk at application time
 
-<br>
-
-Lamar Chidiac & Giulia Sebastiani
-
-11 December 2026 · neuefische
-
-</div>
+Lamar Chidiac & Giulia Sebastiani<br>11 December 2026 · neuefische
 
 <!--
 Owner: Lamar
 Duration: ~20 sec.
- Imagine you are a financial institution receiving
+Imagine you are a financial institution receiving
 thousands of loan applications.
 
 How can you identify which applicants are more likely
@@ -260,10 +266,7 @@ to experience repayment difficulties before granting
 them a loan?
 
 This is the question we investigated in our project.
-
-![w:380](images/defaults_waffle.png)
---> 
-
+-->
 
 ---
 
@@ -813,17 +816,20 @@ the external credit scores.
 -->
 ---
 
-# What this means for the bank
+<!-- _class: handover -->
+<!-- _paginate: false -->
 
-![h:390](images/capture.png)
+<div class="part">Part 2</div>
 
-Checking the **riskiest 10%** of applicants finds **32%** of all defaulters, **3×** more than random
+# Now we know who is risky.<br>What should the bank do?
+
+So far: **who** might struggle to pay back
+Next: a **better model**, and a **decision** the bank can use
 
 <!--
-Owner: ___
-~1.5 min. Same effort (6,150 files out of 61,503), three times as many problem loans found.
-In the riskiest 10%, about 1 in 4 defaults vs. 8% on average.
-This doesn't mean "reject them all": most still pay back. The cut-off is a cost question.
+Owner: Lamar → Giulia
+~10 sec. Lamar: "So far we've seen who is risky. Giulia will now show how we made the model
+better, and what the bank should actually do with it."
 -->
 
 ---
@@ -854,65 +860,179 @@ Credit history makes up **20%** of what the model relies on.
 </div>
 
 <!--
-Owner: ___
+Owner: Giulia
 ~1 min. The history tables have many rows per client, so we summarised them to one row
-per client (count of loans, share refused, debt ratio...) and joined them on the client ID.
-Each step helps: better model +0.017 AUC, credit history +0.010 on top.
-5 of the top 10 features are history features. Strongest new ones: got less than asked for
-in earlier applications, share of debt elsewhere still unpaid, how recently they borrowed.
-14% of applicants have no record at other banks; they default more often (10.1% vs 7.7%),
-which is exactly Home Credit's "thin file" group.
+per client (number of loans, share refused, unpaid debt...) and joined them on the client ID.
+Each step helps: better model 0.741 → 0.758, credit history → 0.768.
+Chart: clients refused often in the past default twice as often.
 -->
 
 ---
 
 # Final model vs. baseline
 
-<div class="todo">
+<div class="columns">
+<div>
 
-**TODO after the final model:** AUC of the final model next to 0.741, and the updated
-"riskiest 10% → X% caught" number. Regenerate the charts with `make_images.py`.
+| model | AUC |
+|---|---|
+| logistic regression (baseline) | 0.741 |
+| LightGBM, tuned | 0.756 |
+| **final: + credit history** | **0.768** |
 
+<div class="kpis">
+<div><div class="num">35%</div><div class="lbl">of defaulters are in the riskiest 10% (baseline 32%)</div></div>
+<div><div class="num">29%</div><div class="lbl">default rate in that group (average 8%)</div></div>
+</div>
+
+</div>
+<div>
+
+![w:560](images/capture_final.png)
+
+</div>
 </div>
 
 <!--
-Owner: ___
-~1.5 min.
+Owner: Giulia
+~1 min. Final model: LightGBM with Lamar's tuned settings, on the application form plus
+the credit history. Each step adds a bit: 0.741 → 0.756 → 0.768.
+Business view: sort applications by risk; the riskiest 10% contain 35% of all later
+defaulters. In that group almost 1 in 3 defaults, vs. 1 in 12 on average.
+Tuning itself didn't raise the AUC much; it mainly keeps the model from overfitting.
+Better data (the credit history) gave the bigger jump.
 -->
 
 ---
 
-# Fairness: what we leave out
+# What drives the risk score
 
-- Gender shows a signal in the data: women default less often than men
-- That's a **correlation**, not a cause (job type, income type and age differ too)
-- Using gender for credit decisions is restricted in the EU, so we **would not use it**
+![h:390](images/drivers.png)
 
-<div class="todo">
-
-**TODO:** AUC with and without `CODE_GENDER`, so we can say how much we lose by leaving it out.
-
-</div>
+The **external credit scores** matter most. From the credit history: getting **less than asked** before and **unpaid debt elsewhere** raise the risk.
 
 <!--
-Owner: ___
-~1 min.
+Owner: Giulia
+~45 sec. SHAP values: for each client, how much each feature pushed the score up or down.
+Bar length = average push. Blue: higher value → safer. Orange: higher value → riskier.
+If asked about "price of the goods" (safer) vs "loan amount" (riskier): at the same price,
+a bigger loan means extra cash on top of the goods, and that's riskier.
+This shows what the model relies on, not cause and effect.
 -->
 
 ---
 
-# Recommendation & next steps
+# The decision: who gets a closer look?
 
-<div class="todo">
+<div class="columns">
+<div>
 
-**TODO for the final version:** 2 to 3 concrete recommendations for the bank, e.g.
-which share of applications to send to manual review, and what we'd do with more time.
+![w:400](images/decision_waffle.png)
+
+</div>
+<div class="legend">
+
+Out of **100 applicants**, the bank checks the **12 riskiest** by hand:
+
+<span class="sq" style="background:#f47230"></span>**3** defaulters caught
+
+<span class="sq" style="background:#257de0"></span>**5** defaulters missed
+
+<span class="sq" style="background:#9cc3ef"></span>**9** good clients checked
+
+<div class="kpis">
+<div><div class="num">40%</div><div class="lbl">of defaulters caught by checking 12%</div></div>
+<div><div class="num">−19%</div><div class="lbl">total cost vs. checking nobody</div></div>
+</div>
+
+<span class="small">Assumption: a missed defaulter costs 5× a manual check.</span>
+
+</div>
+</div>
+
+<!--
+Owner: Giulia
+~1.5 min. The model gives a risk score; the bank decides where to draw the line.
+We don't know the real costs, so we assumed a missed defaulter costs 5 times as much as a
+manual check. The cheapest line: check the riskiest 12%.
+Each square is one applicant: orange = defaulters we catch, dark blue = defaulters we miss,
+light blue = good clients we check for nothing.
+Result: 40% of defaulters caught, total cost 19% lower than checking nobody.
+If defaults cost more (10×), check more (~28%); if less (3×), check fewer (~5%).
+-->
+
+---
+
+# Where the model fails
+
+<div class="columns">
+<div>
+
+![w:520](images/missed_look_good.png)
+
+</div>
+<div>
+
+- The defaulters we miss **look like good clients** on paper: almost the same external credit score
+- Harder for **older clients**: aged 60+, only **15%** of defaulters caught (under 30: **52%**)
+- That's a **limit of the data**, not of tuning
+
+</div>
+</div>
+
+<!--
+Owner: Giulia
+~1 min. Error analysis at the 12% cut-off on the validation set.
+The orange bar is the problem: missed defaulters have an average external score of 0.48,
+almost the same as good clients (0.52). Caught defaulters are at 0.28.
+So nothing in the application data warns us about them.
+Older clients: their defaults are less predictable from this data (15% caught vs 52% for
+under-30s). More data (e.g. payment history) would be the way to improve this.
+-->
+
+---
+
+# Recommendation
+
+<div class="cards">
+<div class="card">
+
+### 1. Check the riskiest 12%
+
+Manual review catches about **40%** of defaulters at **19%** lower cost
+
+</div>
+<div class="card">
+
+### 2. Check, don't reject
+
+3 in 4 flagged clients still pay back: the model **supports** the decision, it doesn't make it
+
+</div>
+<div class="card">
+
+### 3. Next steps
+
+- Real cost figures from the bank
+- Monthly payment history
+- Combine models (LightGBM + CatBoost / XGBoost)
+- Monitor the model over time
+
+</div>
+</div>
+
+<div class="final-takeaway">
+
+Checking **12%** of applications finds **40%** of the problem loans.
 
 </div>
 
 <!--
-Owner: ___
-~1 min. End with one sentence the audience should remember.
+Owner: Giulia
+~45 sec. Three things for the bank. End on the takeaway sentence.
+On "combine models": top Kaggle solutions for this dataset averaged several model types
+(LightGBM, CatBoost, XGBoost, a small neural network). It usually adds a little accuracy,
+but makes the model harder to explain, so real costs and more data come first.
 -->
 
 ---
