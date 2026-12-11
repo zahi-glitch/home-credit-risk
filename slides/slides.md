@@ -7,20 +7,22 @@ style: |
   section {
     font-family: "Helvetica Neue", Arial, sans-serif;
     font-size: 28px;
-    color: #191919;
+    color: #333333;
+    background: #f7f8fa;
+    border-top: 10px solid #257de0;
     padding: 60px 70px;
   }
   h1 { color: #191919; font-size: 46px; margin-bottom: 0.3em; }
   h2 { color: #257de0; font-size: 26px; font-weight: normal; margin-top: 0; }
   strong { color: #257de0; }
-  section.lead { background: #257de0; color: white; justify-content: center; }
+  section.lead { background: #257de0; color: white; justify-content: center; border-top: none; }
   section.lead h1, section.lead h2, section.lead strong { color: white; }
   .titlebox { position: absolute; top: 55px; left: 70px; right: 70px; text-align: center; }
-  section.title h1 { font-size: 50px; color: #257de0; }
+  section.title h1 { font-size: 50px; color: #4a3424; }
   section.title h2 { margin-bottom: 0.2em; }
-  section.title p { color: #191919; font-size: 24px; }
+  section.title p { color: #666666; font-size: 24px; }
   .big { font-size: 80px; font-weight: bold; color: #257de0; line-height: 1; }
-  .small { font-size: 20px; color: #191919; }
+  .small { font-size: 20px; color: #666666; }
   .todo { background: #fff4d6; border-left: 6px solid #f2a600; padding: 10px 18px; font-size: 22px; }
   .columns { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; align-items: center; }
   table { font-size: 22px; }
@@ -39,17 +41,16 @@ footer: "Home Credit default risk · neuefische"
 
 # Who will struggle to pay back their loan?
 
-## Predicting payment difficulties at the moment someone applies
+*Predicting payment difficulties at the moment someone applies*
 
   11 December 2026  
 
- by Lamar Chidiac and Giulia Sebastiani 
+ *Lamar Chidiac* · *Giulia Sebastiani* 
 
 <!--
 Owner: ___
 ~30 sec. Introduce the team and the question in one sentence.
-![w:380](images/defaults_waffle.png)
---> 
+-->
 
 ---
 
@@ -67,9 +68,7 @@ The bank has to decide **at application time** who gets a closer look.
 </div>
 <div>
 
-
-![h:390](images/class_imbalance.png)
-
+![w:380](images/defaults_waffle.png)
 
 </div>
 </div>
@@ -166,8 +165,6 @@ or in "share of defaulters caught".
 # Baseline: how good is good?
 
 ![h:390](images/auc_comparison.png)
-
-
 
 Our baseline to beat: **logistic regression, AUC 0.741**
 

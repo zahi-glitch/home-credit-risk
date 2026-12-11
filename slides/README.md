@@ -21,6 +21,7 @@ uv run python slides/make_images.py
 
 Then the slides pick up the new pictures automatically. Never edit the PNGs by hand.
 
+
 ## Export
 
 In VS Code: Marp icon → **Export slide deck** → PDF or PowerPoint (`.pptx`).
@@ -33,18 +34,19 @@ npx @marp-team/marp-cli slides/slides.md --pdf --allow-local-files
 
 ## Timing (12 minutes)
 
-| slide | min |
-|---|---|
-| title | 0.5 |
-| business problem | 1 |
-| data | 1 |
-| cleaning | 1 |
-| how we measure | 1 |
-| baseline | 1 |
-| what it means for the bank | 1.5 |
-| credit history | 1 |
-| final model | 1.5 |
-| fairness | 1 |
-| recommendation | 1 |
-| questions | 0.5 |
-| **total** | **12** |
+| slide | who | min |
+|---|---|---|
+| title | Lamar | 0.5 |
+| business problem | Lamar | 1 |
+| data | Lamar | 1 |
+| cleaning | Lamar | 1 |
+| how we measure | Lamar | 1 |
+| baseline | Lamar | 1 |
+| credit history | Giulia | 1 |
+| final model vs. baseline | Giulia | 1 |
+| what drives the score | Giulia | 0.75 |
+| the decision | Giulia | 1.5 |
+| where the model fails | Giulia | 1 |
+| recommendation | Giulia | 0.75 |
+| questions | both | 0.5 |
+| **total** | | **12** |
