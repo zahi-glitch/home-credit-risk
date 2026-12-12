@@ -9,21 +9,34 @@ The question: can we predict from the application data whether a client will hav
 
 ```
 week_07/
-├── data/
-│   ├── raw/home-credit-default-risk/   # original Kaggle files (not on GitHub)
-│   └── processed/                      # cleaned tables as parquet (not on GitHub)
-├── data_cleaning.ipynb                 # first look, red flags, cleaning function
-├── baseline.ipynb                      # milestone 1: baselines + what it means for the business
-├── Milestone02.ipynb                   # milestone 2: LightGBM vs. logistic regression, overfitting, tuning
-├── credit_history_features.ipynb       # milestone 2: bureau + previous_application features
-├── figures/                            # charts saved by the notebooks
+├── run_pipeline.py                     # runs the whole project: data → models → evaluation → report
+├── src/
+│   ├── config.py                       # paths, split, model settings, cost assumption
+│   ├── data.py                         # cleaning + credit history features + train/validation split
+│   ├── models.py                       # rule baseline, logistic regression, LightGBM, tuning
+│   ├── evaluate.py                     # AUC, business view, cut-off, error analysis, SHAP, calibration
+│   └── figures.py                      # charts for figures/
+├── notebooks/                          # exploration record, step by step (see below)
+│   ├── data_cleaning.ipynb             # first look, red flags, cleaning function
+│   ├── baseline.ipynb                  # milestone 1: baselines + what it means for the business
+│   ├── Milestone02.ipynb               # milestone 2: LightGBM vs. logistic regression, overfitting, tuning
+│   ├── credit_history_features.ipynb   # milestone 2: bureau + previous_application features
+│   └── final_model.ipynb               # milestone 3: final model, cut-off, error analysis, SHAP
+├── reports/                            # results.md + metrics.json written by the pipeline
+├── figures/                            # charts written by the pipeline
 ├── slides/                             # presentation (Marp), see slides/README.md
 │   ├── slides.md
-│   ├── make_images.py                  # makes the slide charts from numbers copied from the notebooks
+│   ├── slides.pdf                      # exported presentation
+│   ├── make_images.py                  # makes the slide charts
 │   └── images/
-├── .gitignore
+├── data/                               # not on GitHub
+│   ├── raw/home-credit-default-risk/   # original Kaggle files
+│   └── processed/dataset.parquet       # cleaned application + credit history (cache)
+├── pyproject.toml / uv.lock
 └── README.md
 ```
+
+The code in `src/` is the cleaned-up version of everything the notebooks did, in one pipeline: Lamar's cleaning, baselines and tuning search, plus the credit history features, the final model and the evaluation. The notebooks are kept as the record of how we got there.
 
 ## Which tables we use
 
@@ -118,6 +131,26 @@ No history means 0 for the counts and missing for the ratios. Like the cleaning,
 
 **Deliberately not done:** the monthly tables, hundreds of automatic aggregations, feature selection loops. A small set of explainable features fits a 12-minute business presentation better.
 
+## Milestone 3: final model, error analysis, business decision
+
+The final model (`run_pipeline.py`, explored in `notebooks/final_model.ipynb`) is LightGBM with the tuned settings from `Milestone02.ipynb`, on the application data plus the credit history features (`CODE_GENDER` and the duplicate `YEARS_EMPLOYED` left out). Same validation split as before. The tuning search from `Milestone02.ipynb` can be rerun on this full feature set (application + credit history) with `python run_pipeline.py --tune`; the settings above came from the ~15-feature search.
+
+| model | validation AUC |
+|---|---|
+| logistic regression (baseline) | 0.741 |
+| LightGBM tuned, ~15 features | 0.756 |
+| **final: tuned + credit history** | **0.768** |
+
+Train AUC 0.807, PR-AUC 0.262. Tuning did not raise the AUC on the full feature set (the untuned model also reached 0.768), but keeps the train–validation gap moderate. The bigger gains came from better data.
+
+**In business terms:** the riskiest 10% of applications contain **35%** of all later defaulters (baseline 32%, random 10%). In that group 29% default, vs. 8% on average. The predicted probabilities are well calibrated (predicted ≈ actual default rate in every decile).
+
+**Cut-off.** Assuming a missed defaulter costs 5× a manual check, the cheapest rule is to check the riskiest **12%** of applications: that catches **40%** of defaulters and lowers the total cost by **19%** compared with checking nobody. Per 100 applicants: 3 defaulters caught, 5 missed, 9 good clients checked. Since 3 in 4 flagged clients still pay back, we recommend manual review, not automatic rejection. Sensitivity: at 3× check ~5%, at 10× check ~28%. The cut-off was chosen on the validation set, which is slightly optimistic.
+
+**Error analysis.** Missed defaulters look like good clients on paper: average external credit score 0.48, vs. 0.52 for good clients and 0.28 for caught defaulters. The model is weakest for clients aged 60+ (15% of defaulters caught at the cut-off) and strongest for under-30s (52%). Results per income type, contract type, education and credit history are in the notebook.
+
+**What drives the score** (SHAP values computed by LightGBM): the three external credit scores matter most; from the credit history, getting less than asked for before and a high unpaid share of other loans raise the risk.
+
 ## Setup
 
 The project uses [uv](https://docs.astral.sh/uv/). All dependencies are listed in `pyproject.toml` and pinned in `uv.lock`.
@@ -128,7 +161,7 @@ brew install graphviz        # the graphviz program itself, needed for the table
 brew install libomp          # needed by LightGBM on macOS
 ```
 
-In VS Code / Jupyter, pick the `.venv` of this folder as the kernel.
+In VS Code / Jupyter (for the notebooks), pick the `.venv` of this folder as the kernel.
 
 ### Getting the data
 
@@ -143,13 +176,25 @@ kaggle competitions download -c home-credit-default-risk -p data/raw/home-credit
 cd data/raw/home-credit-default-risk && unzip home-credit-default-risk.zip
 ```
 
-Then run the notebooks in this order: `data_cleaning.ipynb` → `baseline.ipynb` → `Milestone02.ipynb` → `credit_history_features.ipynb`.
+Then run the whole project:
 
-## Next steps (milestone 3)
+```bash
+uv run python run_pipeline.py              # about 5 minutes
+uv run python run_pipeline.py --tune       # also re-tune LightGBM on all features (RandomizedSearchCV, slow)
+uv run python run_pipeline.py --quick      # 30,000 applicants, to check the code runs
+```
 
-- final model: apply the tuned LightGBM settings from step 1 to the full feature set (application + credit history), drop duplicate features (`YEARS_EMPLOYED`)
-- error analysis: where does the model fail (missed defaulters by income type, age, contract type)?
-- SHAP: which features push a client's risk up or down
-- choose a cut-off from an assumed cost of a missed defaulter vs. a rejected good client
-- fairness check: AUC with and without `CODE_GENDER`
-- update the "riskiest 10% → X% of defaulters caught" number for the final model
+Results go to `reports/results.md` and `reports/metrics.json`, charts to `figures/`.
+The first run builds `data/processed/dataset.parquet`; add `--rebuild` to rebuild it from the raw files.
+
+The notebooks in `notebooks/` are the exploration record. They expect to be run with the project root as working directory (in VS Code: setting "Jupyter: Notebook File Root" = `${workspaceFolder}`).
+
+## Limitations and next steps
+
+- The cost ratio (missed defaulter = 5× a manual check) is an assumption; real figures from the bank would change the cut-off.
+- The cut-off was chosen on the validation set; cross-validation would be more robust.
+- A single LightGBM model; combining several model types (e.g. LightGBM, CatBoost, XGBoost, a small neural network) in a rank-averaged or stacked ensemble usually adds some AUC on this dataset, at the cost of explainability.
+- The monthly history tables (`bureau_balance`, `POS_CASH_balance`, `credit_card_balance`, `installments_payments`) are not used.
+- Feature importance and SHAP show what the model relies on, not causes.
+- Fairness (e.g. performance per gender) was not analysed in depth.
+- A model like this needs monitoring after launch (drift, performance per group) and regular retraining.

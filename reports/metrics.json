@@ -1,0 +1,145 @@
+{
+  "applicants": 307511,
+  "default_rate_%": 8.072881945686495,
+  "auc": {
+    "rule: external scores": 0.7164891674955436,
+    "logistic regression (baseline)": 0.7414246679246856,
+    "LightGBM, application only": 0.7583698789043556,
+    "LightGBM + credit history": 0.7689490981067836,
+    "final: tuned LightGBM + credit history": 0.7683664885868277
+  },
+  "pr_auc": {
+    "rule: external scores": 0.19209313604342265,
+    "logistic regression (baseline)": 0.2261027249578928,
+    "LightGBM, application only": 0.2462070128512906,
+    "LightGBM + credit history": 0.2609835966697399,
+    "final: tuned LightGBM + credit history": 0.26219008241574465
+  },
+  "final_train_auc": 0.8070716650171663,
+  "final_params": {
+    "n_estimators": 500,
+    "learning_rate": 0.03,
+    "num_leaves": 20,
+    "max_depth": 10,
+    "min_child_samples": 100,
+    "subsample": 0.7,
+    "subsample_freq": 1,
+    "colsample_bytree": 0.8,
+    "reg_alpha": 1,
+    "reg_lambda": 0.1
+  },
+  "captured_%": {
+    "logistic regression (baseline)": {
+      "5%": 19.254783484390735,
+      "10%": 31.701913393756293,
+      "20%": 49.42598187311178,
+      "30%": 62.477341389728096
+    },
+    "final: tuned LightGBM + credit history": {
+      "5%": 22.114803625377643,
+      "10%": 35.3877139979859,
+      "20%": 53.75629405840886,
+      "30%": 67.00906344410876
+    }
+  },
+  "default_rate_riskiest_10%": 28.56910569105691,
+  "cutoff": {
+    "3": {
+      "ratio": 3,
+      "share_checked_%": 4.793262117295091,
+      "defaulters_caught_%": 21.49043303121853,
+      "default_rate_in_checked_%": 36.19402985074627,
+      "cost_saving_%": 8.86203423967774,
+      "threshold": 0.259448786213688
+    },
+    "5": {
+      "ratio": 5,
+      "share_checked_%": 11.983155293237727,
+      "defaulters_caught_%": 40.2416918429003,
+      "default_rate_in_checked_%": 27.10990502035278,
+      "cost_saving_%": 18.602215508559915,
+      "threshold": 0.16428948872475563
+    },
+    "10": {
+      "ratio": 10,
+      "share_checked_%": 28.351462530283076,
+      "defaulters_caught_%": 65.41792547834844,
+      "default_rate_in_checked_%": 18.62705740666399,
+      "cost_saving_%": 36.839879154078545,
+      "threshold": 0.08864075646827449
+    }
+  },
+  "confusion_at_cutoff": {
+    "defaulters_caught": 1998,
+    "defaulters_missed": 2967,
+    "good_checked": 5372,
+    "good_passed": 51166
+  },
+  "ext_score_profile": {
+    "good clients": 0.5196332453394105,
+    "missed defaulters": 0.48040377614231566,
+    "caught defaulters": 0.27458209465365274
+  },
+  "drivers": [
+    {
+      "feature": "EXT_SOURCE_2",
+      "plain": "external credit score 2",
+      "mean_abs_shap": 0.31241984049018845,
+      "direction": "higher \u2192 safer"
+    },
+    {
+      "feature": "EXT_SOURCE_3",
+      "plain": "external credit score 3",
+      "mean_abs_shap": 0.2997024581479236,
+      "direction": "higher \u2192 safer"
+    },
+    {
+      "feature": "EXT_SOURCE_1",
+      "plain": "external credit score 1",
+      "mean_abs_shap": 0.16292570895530611,
+      "direction": "higher \u2192 safer"
+    },
+    {
+      "feature": "AMT_GOODS_PRICE",
+      "plain": "price of the goods",
+      "mean_abs_shap": 0.1407896622781697,
+      "direction": "higher \u2192 safer"
+    },
+    {
+      "feature": "PREV_GOT_VS_ASKED",
+      "plain": "got less than asked before",
+      "mean_abs_shap": 0.10540127761224012,
+      "direction": "higher \u2192 riskier"
+    },
+    {
+      "feature": "AMT_CREDIT",
+      "plain": "loan amount",
+      "mean_abs_shap": 0.09777987862696856,
+      "direction": "higher \u2192 riskier"
+    },
+    {
+      "feature": "DAYS_EMPLOYED",
+      "plain": "years in current job",
+      "mean_abs_shap": 0.09683144321939928,
+      "direction": "higher \u2192 safer"
+    },
+    {
+      "feature": "BUR_DEBT_RATIO",
+      "plain": "unpaid share of other loans",
+      "mean_abs_shap": 0.09586886916786241,
+      "direction": "higher \u2192 riskier"
+    },
+    {
+      "feature": "ORGANIZATION_TYPE",
+      "plain": "employer type",
+      "mean_abs_shap": 0.08934169382821276,
+      "direction": NaN
+    },
+    {
+      "feature": "PREV_REFUSED_SHARE",
+      "plain": "share of past refusals",
+      "mean_abs_shap": 0.07118235152515907,
+      "direction": "higher \u2192 riskier"
+    }
+  ]
+}
